@@ -1,4 +1,4 @@
 sources:
-  vaultwarden-1.37.4.tar.gz: 0e8f84aa26c48e427c7ed41ea52737a566828ecf
-  bw_web_v2026.7.0.tar.gz: 8254a662b615ecda6002c0938c6f0de3432654df
-  vaultwarden-1.37.4-vendor.tar.zst: 50e62da1b7aa05dcecac7eb25dbb35283a7d7f89
+  vaultwarden-1.37.5.tar.gz: 1da0c05e08869827f7bf4b4547523d6815ee1fc7
+  bw_web_v2026.10.1.tar.gz: f1ce141e70d2e13dc3b4712e725824fa78ec1e6f
+  vaultwarden-1.37.5-vendor.tar.zst: 05774de16dc9705a26a204610ea27e868d7d2066

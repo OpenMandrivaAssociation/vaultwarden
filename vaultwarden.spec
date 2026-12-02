@@ -9,16 +9,16 @@
 # Do not use BuildSystem: cargo. Its prep drops Cargo.lock and expects
 # the system crate registry. This package vendors crates and keeps the lock.
 #
-# Web vault v2026.7.0 is the build vaultwarden 1.37.4 ships (see
+# Web vault v2026.10.1 is the build vaultwarden 1.37.5 ships (see
 # docker/Dockerfile.debian). It is the upstream bw_web_builds release:
 # patched Bitwarden client JavaScript and WebAssembly, not a native
 # binary. Rebuilding it means vendoring the Bitwarden clients npm tree.
 
-%define web_vault_version 2026.7.0
+%define web_vault_version 2026.10.1
 %define vaultwarden_features sqlite_system,mysql,postgresql
 
 Name:		vaultwarden
-Version:	1.37.4
+Version:	1.37.5
 Release:	1
 Summary:	Bitwarden-compatible password server
 License:	AGPL-3.0-only AND GPL-3.0-only
@@ -42,6 +42,9 @@ BuildRequires:	pkgconfig(openssl)
 BuildRequires:	pkgconfig(sqlite3)
 BuildRequires:	rust
 BuildRequires:	rust-packaging
+# rustls-native-certs reads the system store. Icons, HIBP, SMTP and
+# SSO use it. Nothing else pulls the bundle in.
+Requires:	ca-certificates
 
 %description
 Vaultwarden is an alternative implementation of the Bitwarden server
@@ -58,7 +61,7 @@ Put a TLS reverse proxy in front of it before exposing it.
 # crate vendor with rpmuncompress.
 %autosetup -p1 -n vaultwarden-%{version} -a 2
 /usr/bin/rpmuncompress -x %{SOURCE1}
-# rust-toolchain.toml pins 1.99.0 and would make rustup download it.
+# rust-toolchain.toml pins 1.99.1 and would make rustup download it.
 # The system rustc is newer, and the build has no network.
 rm -f rust-toolchain.toml
 %cargo_prep -v vendor
@@ -70,6 +73,9 @@ export VW_VERSION=%{version}
 export CARGO_NET_OFFLINE=true
 # openssl-sys 0.9.117 understands OpenSSL 4. Do not compile openssl-src.
 export OPENSSL_NO_VENDOR=1
+# sqlite_system does not set the bundled feature. Force pkg-config anyway
+# so libsqlite3-sys cannot fall back to its own copy.
+export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 # Same libzstd 1.5.7 the crate would otherwise compile itself.
 export ZSTD_SYS_USE_PKG_CONFIG=1
 %cargo_license_summary -f %{vaultwarden_features}
